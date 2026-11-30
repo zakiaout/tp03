@@ -1,0 +1,1 @@
+{"sequenceNumber":0,"timestamp":1796043749684,"nanoseconds":684197992,"level":"INFO","threadName":"main","loggerName":"com.bibliotech.security.Jaas","context":{"name":"default","birthdate":1796043744554,"properties":{}},"mdc": {},"kvpList": [{"event":"jaas.configuration.loaded"}],"message":"Modules BiblioTechLogin et BiblioTechToken chargés.","throwable":null}

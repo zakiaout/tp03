@@ -1,0 +1,187 @@
+@api = http://localhost:8080/bibliotech/api
+@password = BiblioTech!Demo2026
+@aliceId = 1
+@bobId = 2
+
+### Authentification admin — 200
+POST {{api}}/login
+Content-Type: application/json
+
+{"login":"admin","password":"{{password}}"}
+
+> {%
+    client.assert(response.status === 200); client.global.set("adminToken", response.body.token);
+%}
+
+### Authentification Alice — 200
+POST {{api}}/login
+Content-Type: application/json
+
+{"login":"alice","password":"{{password}}"}
+
+> {%
+    client.assert(response.status === 200); client.global.set("aliceToken", response.body.token);
+%}
+
+### Sans authentification — 401
+GET {{api}}/livres
+
+> {%
+    client.assert(response.status === 401);
+%}
+
+### Endpoints de diagnostic — 200
+GET {{api}}/helloWorld
+Authorization: Bearer {{aliceToken}}
+
+### Paramètres de requête et valeur par défaut — 200
+GET {{api}}/params/query?q=java
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 200 && response.body.limit === 10);
+%}
+
+### Paramètre de chemin — 200
+GET {{api}}/params/path/42
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 200 && response.body.id === 42);
+%}
+
+### Catalogue paginé — 200
+GET {{api}}/livres?q=java&page=0&size=10
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 200);
+%}
+
+### Création interdite à un USER — 403
+POST {{api}}/livres
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{"titre":"Java avancé","auteur":"Équipe BiblioTech","anneePublication":2020,"exemplairesTotal":1}
+
+> {%
+    client.assert(response.status === 403);
+%}
+
+### Validation de la requête — 400
+POST {{api}}/livres
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"titre":"","auteur":"Équipe BiblioTech","anneePublication":1400,"exemplairesTotal":-1}
+
+> {%
+    client.assert(response.status === 400 && response.body.violations.length >= 3);
+%}
+
+### Créer un livre — 201 et Location
+POST {{api}}/livres
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"titre":"Java avancé","auteur":"Équipe BiblioTech","anneePublication":2020,"exemplairesTotal":1}
+
+> {%
+    client.assert(response.status === 201); client.global.set("livreId", response.body.id); client.assert(response.headers.valueOf("Location").endsWith("/" + response.body.id));
+%}
+
+### Modifier seulement le stock — 200
+PATCH {{api}}/livres/{{livreId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"exemplairesTotal":1}
+
+> {%
+    client.assert(response.status === 200);
+%}
+
+### Emprunter pour un autre étudiant — 403
+POST {{api}}/emprunts
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{"livreId":{{livreId}},"etudiantId":{{bobId}},"dureeJours":14}
+
+> {%
+    client.assert(response.status === 403);
+%}
+
+### Emprunter pour soi — 201
+POST {{api}}/emprunts
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{"livreId":{{livreId}},"etudiantId":{{aliceId}},"dureeJours":14}
+
+> {%
+    client.assert(response.status === 201); client.global.set("empruntUrl", response.headers.valueOf("Location"));
+%}
+
+### Stock épuisé — 409
+POST {{api}}/emprunts
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{"livreId":{{livreId}},"etudiantId":{{aliceId}},"dureeJours":14}
+
+> {%
+    client.assert(response.status === 409);
+%}
+
+### Retour — 200
+POST {{empruntUrl}}/retour
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 200 && response.body.statut === "RENDU");
+%}
+
+### Deuxième retour — 409
+POST {{empruntUrl}}/retour
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 409);
+%}
+
+### Créer un livre sans historique en vue de le supprimer — 201
+POST {{api}}/livres
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"titre":"Exemplaire de recette","auteur":"Équipe BiblioTech","anneePublication":2020,"exemplairesTotal":1}
+
+> {%
+    client.assert(response.status === 201); client.global.set("livreASupprimer", response.body.id);
+%}
+
+### Supprimer un livre sans historique — 204
+DELETE {{api}}/livres/{{livreASupprimer}}
+Authorization: Bearer {{adminToken}}
+
+> {%
+    client.assert(response.status === 204);
+%}
+
+### Livre supprimé — 404
+GET {{api}}/livres/{{livreASupprimer}}
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 404);
+%}
+
+### OpenAPI — 200
+GET {{api}}/openapi.json
+Authorization: Bearer {{aliceToken}}
+
+> {%
+    client.assert(response.status === 200 && response.body.openapi.startsWith("3."));
+%}

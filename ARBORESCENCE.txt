@@ -1,0 +1,110 @@
+tp03/
+├── preuves/
+│   ├── jaas-demarrage.jsonl
+│   ├── k6-resultats.json
+│   ├── openapi.json
+│   ├── recette-http.json
+│   └── validation-rest.png
+├── recette/
+│   ├── bibliotech.http
+│   └── catalogue.k6.js
+├── sql/
+│   ├── 00-schema-reference.sql
+│   ├── 01-migration-tp03.sql
+│   └── 02-seed-demo.sql
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/
+│   │   │       └── bibliotech/
+│   │   │           ├── api/
+│   │   │           │   ├── dto/
+│   │   │           │   │   ├── EmpruntCreateDTO.java
+│   │   │           │   │   ├── EmpruntReadDTO.java
+│   │   │           │   │   ├── EtudiantCreateDTO.java
+│   │   │           │   │   ├── EtudiantReadDTO.java
+│   │   │           │   │   ├── LivreCreateDTO.java
+│   │   │           │   │   ├── LivreMapper.java
+│   │   │           │   │   ├── LivrePatchDTO.java
+│   │   │           │   │   ├── LivreReadDTO.java
+│   │   │           │   │   ├── LivreUpdateDTO.java
+│   │   │           │   │   └── LoginRequest.java
+│   │   │           │   ├── error/
+│   │   │           │   │   ├── ApiErrors.java
+│   │   │           │   │   ├── ApiExceptionMapper.java
+│   │   │           │   │   ├── JsonInputInterceptor.java
+│   │   │           │   │   └── ValidationExceptionMapper.java
+│   │   │           │   ├── security/
+│   │   │           │   │   ├── JaasAuthFilter.java
+│   │   │           │   │   └── JaasSecurityContext.java
+│   │   │           │   ├── AuthResource.java
+│   │   │           │   ├── DocumentationResource.java
+│   │   │           │   ├── EmpruntResource.java
+│   │   │           │   ├── EtudiantResource.java
+│   │   │           │   ├── HelloResource.java
+│   │   │           │   ├── JerseyConfig.java
+│   │   │           │   ├── JsonbConfiguration.java
+│   │   │           │   ├── LivreResource.java
+│   │   │           │   └── ParamsResource.java
+│   │   │           ├── model/
+│   │   │           │   ├── Emprunt.java
+│   │   │           │   ├── Etudiant.java
+│   │   │           │   ├── Livre.java
+│   │   │           │   ├── Role.java
+│   │   │           │   └── Utilisateur.java
+│   │   │           ├── persistence/
+│   │   │           │   ├── EmpruntRepository.java
+│   │   │           │   ├── EtudiantRepository.java
+│   │   │           │   ├── JpaLifecycle.java
+│   │   │           │   ├── JpaRepository.java
+│   │   │           │   ├── JpaUtil.java
+│   │   │           │   ├── LivreRepository.java
+│   │   │           │   ├── Tx.java
+│   │   │           │   └── UtilisateurRepository.java
+│   │   │           ├── security/
+│   │   │           │   ├── DbLoginModule.java
+│   │   │           │   ├── Identite.java
+│   │   │           │   ├── Jaas.java
+│   │   │           │   ├── PasswordHasher.java
+│   │   │           │   ├── RolePrincipal.java
+│   │   │           │   ├── TokenCallback.java
+│   │   │           │   ├── TokenLoginModule.java
+│   │   │           │   ├── TokenStore.java
+│   │   │           │   ├── UserPrincipal.java
+│   │   │           │   └── UtilisateurLoginModule.java
+│   │   │           └── service/
+│   │   │               ├── AccesInterditException.java
+│   │   │               ├── EmpruntService.java
+│   │   │               ├── EtudiantService.java
+│   │   │               ├── LivreIndisponibleException.java
+│   │   │               ├── LivreService.java
+│   │   │               ├── RegleMetierException.java
+│   │   │               └── RessourceIntrouvableException.java
+│   │   ├── resources/
+│   │   │   ├── META-INF/
+│   │   │   │   └── persistence.xml
+│   │   │   ├── jaas.conf
+│   │   │   └── logback.xml
+│   │   └── webapp/
+│   │       └── WEB-INF/
+│   │           └── web.xml
+│   └── test/
+│       ├── java/
+│       │   └── com/
+│       │       └── bibliotech/
+│       │           ├── integration/
+│       │           │   ├── BiblioTechApiIT.java
+│       │           │   └── RepositoryIT.java
+│       │           ├── security/
+│       │           │   └── JaasLoginModuleTest.java
+│       │           └── service/
+│       │               └── AutorisationsTest.java
+│       └── resources/
+│           ├── META-INF/
+│           │   └── persistence.xml
+│           └── mockito-extensions/
+│               └── org.mockito.plugins.MockMaker
+├── .gitignore
+├── ARBORESCENCE.txt
+├── pom.xml
+└── README.md

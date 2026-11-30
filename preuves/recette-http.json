@@ -1,0 +1,129 @@
+[
+  {
+    "verification": "Authentification JAAS",
+    "methode": "POST",
+    "route": "/login",
+    "statut": 200
+  },
+  {
+    "verification": "Requête sans jeton",
+    "methode": "GET",
+    "route": "/livres",
+    "statut": 401,
+    "reponse": {
+      "status": 401,
+      "error": "Unauthorized",
+      "timestamp": "2026-11-30T13:02:33.988599368Z",
+      "message": "Authentification requise."
+    }
+  },
+  {
+    "verification": "Catalogue avec jeton",
+    "methode": "GET",
+    "route": "/livres",
+    "statut": 200
+  },
+  {
+    "verification": "Écriture réservée à ADMIN",
+    "methode": "POST",
+    "route": "/livres",
+    "statut": 403,
+    "reponse": {
+      "status": 403,
+      "error": "Forbidden",
+      "timestamp": "2026-11-30T13:02:34.403507220Z"
+    }
+  },
+  {
+    "verification": "Validation de la requête",
+    "methode": "POST",
+    "route": "/livres",
+    "statut": 400,
+    "reponse": {
+      "status": 400,
+      "error": "Bad Request",
+      "timestamp": "2026-11-30T13:02:34.506748296Z",
+      "message": "Requête invalide.",
+      "violations": [
+        {
+          "field": "titre",
+          "error": "must not be blank"
+        }
+      ]
+    }
+  },
+  {
+    "verification": "Livre créé avec Location",
+    "methode": "POST",
+    "route": "/livres",
+    "statut": 201,
+    "location": "/bibliotech/api/livres/6"
+  },
+  {
+    "verification": "Emprunt créé avec Location",
+    "methode": "POST",
+    "route": "/emprunts",
+    "statut": 201,
+    "location": "/bibliotech/api/emprunts/1"
+  },
+  {
+    "verification": "Emprunt d’un autre étudiant",
+    "methode": "GET",
+    "route": "/emprunts/1",
+    "statut": 403,
+    "reponse": {
+      "status": 403,
+      "error": "Forbidden",
+      "timestamp": "2026-11-30T13:02:34.875692482Z",
+      "message": "Accès réservé au propriétaire de l’emprunt ou à un ADMIN."
+    }
+  },
+  {
+    "verification": "Dernier exemplaire déjà emprunté",
+    "methode": "POST",
+    "route": "/emprunts",
+    "statut": 409,
+    "reponse": {
+      "status": 409,
+      "error": "Conflict",
+      "timestamp": "2026-11-30T13:02:34.901013413Z",
+      "message": "Aucun exemplaire disponible pour le livre 6."
+    }
+  },
+  {
+    "verification": "Retour enregistré",
+    "methode": "POST",
+    "route": "/emprunts/1/retour",
+    "statut": 200
+  },
+  {
+    "verification": "Deuxième retour refusé",
+    "methode": "POST",
+    "route": "/emprunts/1/retour",
+    "statut": 409,
+    "reponse": {
+      "status": 409,
+      "error": "Conflict",
+      "timestamp": "2026-11-30T13:02:34.953748643Z",
+      "message": "Cet emprunt est déjà rendu."
+    }
+  },
+  {
+    "verification": "Suppression sans contenu",
+    "methode": "DELETE",
+    "route": "/livres/7",
+    "statut": 204
+  },
+  {
+    "verification": "Livre supprimé",
+    "methode": "GET",
+    "route": "/livres/7",
+    "statut": 404,
+    "reponse": {
+      "status": 404,
+      "error": "Not Found",
+      "timestamp": "2026-11-30T13:02:35.046562789Z",
+      "message": "Livre introuvable."
+    }
+  }
+]

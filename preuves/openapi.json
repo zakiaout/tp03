@@ -1,0 +1,810 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "BiblioTech API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/bibliotech"
+    }
+  ],
+  "paths": {
+    "/api/login": {
+      "post": {
+        "summary": "Authentifier un compte et émettre un jeton opaque",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Jeton Bearer émis"
+          },
+          "401": {
+            "description": "Identifiants refusés"
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/emprunts": {
+      "get": {
+        "operationId": "list",
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmpruntReadDTO"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmpruntCreateDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Emprunt enregistré",
+            "headers": {
+              "Location": {
+                "description": "URI du nouvel emprunt",
+                "style": "simple"
+              }
+            }
+          },
+          "403": {
+            "description": "Emprunt pour autrui interdit"
+          },
+          "409": {
+            "description": "Livre indisponible ou stock modifié"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/emprunts/{id}": {
+      "get": {
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpruntReadDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/emprunts/{id}/retour": {
+      "post": {
+        "operationId": "retour",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retour enregistré"
+          },
+          "403": {
+            "description": "Emprunt d’un autre étudiant"
+          },
+          "409": {
+            "description": "Emprunt déjà rendu ou stock modifié"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/etudiants": {
+      "post": {
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtudiantCreateDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/etudiants/{id}": {
+      "get": {
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtudiantReadDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/helloWorld": {
+      "get": {
+        "operationId": "hello",
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/livres": {
+      "get": {
+        "summary": "Rechercher et paginer le catalogue",
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page de livres"
+          },
+          "400": {
+            "description": "Pagination invalide"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LivreCreateDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Livre créé",
+            "headers": {
+              "Location": {
+                "description": "URI du nouveau livre",
+                "style": "simple"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivreReadDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide"
+          },
+          "403": {
+            "description": "ADMIN requis"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/livres/{id}": {
+      "get": {
+        "operationId": "get_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Détail du livre"
+          },
+          "404": {
+            "description": "Livre introuvable"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LivreUpdateDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Livre mis à jour"
+          },
+          "404": {
+            "description": "Livre introuvable"
+          },
+          "422": {
+            "description": "Total inférieur aux exemplaires indisponibles"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Livre supprimé"
+          },
+          "404": {
+            "description": "Livre introuvable"
+          },
+          "409": {
+            "description": "Livre lié à des emprunts"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Modifier le total d’exemplaires sans changer les autres attributs",
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LivrePatchDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stock mis à jour"
+          },
+          "422": {
+            "description": "Total inférieur aux exemplaires indisponibles"
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/params/path/{id}": {
+      "get": {
+        "operationId": "path",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    },
+    "/api/params/query": {
+      "get": {
+        "operationId": "query",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "default response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bibliotechBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LoginRequest": {
+        "required": [
+          "login",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "login": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 72,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "EmpruntCreateDTO": {
+        "required": [
+          "etudiantId",
+          "livreId"
+        ],
+        "type": "object",
+        "properties": {
+          "livreId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "etudiantId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dureeJours": {
+            "maximum": 60,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "EmpruntReadDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livreId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livreTitre": {
+            "type": "string"
+          },
+          "etudiantId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "etudiantNumero": {
+            "type": "string"
+          },
+          "dateEmprunt": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateRetourPrevue": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateRetourEffective": {
+            "type": "string",
+            "format": "date"
+          },
+          "statut": {
+            "type": "string"
+          }
+        }
+      },
+      "EtudiantCreateDTO": {
+        "required": [
+          "email",
+          "nom",
+          "numeroEtudiant",
+          "prenom"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroEtudiant": {
+            "pattern": "[A-Z]{2}\\d{6}",
+            "type": "string"
+          },
+          "nom": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "prenom": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 180,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "EtudiantReadDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numeroEtudiant": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "LivreReadDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "titre": {
+            "type": "string"
+          },
+          "auteur": {
+            "type": "string"
+          },
+          "anneePublication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exemplairesTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exemplairesDisponibles": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LivreCreateDTO": {
+        "required": [
+          "auteur",
+          "titre"
+        ],
+        "type": "object",
+        "properties": {
+          "titre": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "auteur": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "anneePublication": {
+            "maximum": 2100,
+            "minimum": 1500,
+            "type": "integer",
+            "format": "int32"
+          },
+          "exemplairesTotal": {
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LivrePatchDTO": {
+        "required": [
+          "exemplairesTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "exemplairesTotal": {
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LivreUpdateDTO": {
+        "required": [
+          "auteur",
+          "titre"
+        ],
+        "type": "object",
+        "properties": {
+          "titre": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "auteur": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "anneePublication": {
+            "maximum": 2100,
+            "minimum": 1500,
+            "type": "integer",
+            "format": "int32"
+          },
+          "exemplairesTotal": {
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bibliotechBearer": {
+        "type": "http",
+        "description": "Jeton opaque émis par POST /api/login.",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

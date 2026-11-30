@@ -1,0 +1,18 @@
+{
+  "route": "GET /api/livres?page=0&size=20",
+  "cible_rps": 100,
+  "duree_s": 20,
+  "requetes": 2001,
+  "rps_sur_la_fenetre": 100.05,
+  "iterations_perdues": 0,
+  "succes": 2001,
+  "echecs": 0,
+  "latence_ms": {
+    "p50": 3.115446,
+    "p95": 7.274326,
+    "p99": 14.721139
+  },
+  "serveur": "Tomcat 10.1.62",
+  "base": "PostgreSQL 16",
+  "environnement": "Tomcat, PostgreSQL et k6 dans un réseau Docker de recette dédié"
+}
